@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Leak Check — passive leak audit for AI-built apps · Refined HQ</title>
+<meta name="description" content="Launch Leak Check is a passive, non-destructive leak audit for apps built with Lovable, Bolt, v0, Cursor and Supabase. Free self-check of public headers and client bundles; $299 ownership-verified audit in 24–48h; $799 audit + fix PR + re-check.">
+<meta name="theme-color" content="#FBF9F5">
+<meta name="color-scheme" content="light">
+<!--
+  Launch Leak Check — landing page (2026-12-22)
+  Live: paid checkout via Gumroad (refinedstudiokr), support email chuckylch@naver.com.
+  No trackers or third-party requests, local fonts only.
+  Self-check widget is an illustrative static demo (fixed sample data, no network calls).
+-->
+<style>
+@font-face{font-family:'Plus Jakarta Sans';src:url('assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Geist';src:url('assets/fonts/geist-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('assets/fonts/geist-mono-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --bg:#FBF9F5; --paper:#FFFFFF; --paper-2:#F5F2EA; --paper-3:#ECE7DB;
+  --ink:#16181B; --ink-2:#3A3833; --ink-3:#5E5A51; --ink-4:#8A857B;
+  --rule:rgba(22,24,27,.14); --rule-strong:rgba(22,24,27,.3);
+  --orange:#F37021; --orange-deep:#D2570F; --orange-hi:#FF9248; --orange-tint:#FFF1E6; --cream:#FFF6E8;
+  --crit:#A8231B; --crit-bg:#FBE7E4; --high:#A94A08; --high-bg:#FFEBD9;
+  --med:#806000; --med-bg:#FFF2CC; --low:#4E5D45; --low-bg:#EBEFE2; --info:#5D5950; --info-bg:#EFEBE1;
+  --ok:#3E6B3E; --ok-bg:#E6F0E4;
+  --radius:16px; --maxw:1160px; --pad:clamp(20px,4vw,48px);
+  --font-display:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-body:'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);
+  font-size:16px;line-height:1.55;letter-spacing:-.005em;
+  -webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(to right,rgba(22,24,27,.035) 1px,transparent 1px),linear-gradient(to bottom,rgba(22,24,27,.035) 1px,transparent 1px);
+  background-size:120px 120px;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;z-index:100}
+.skip:focus{left:12px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:6px}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(251,249,245,.9);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--rule)}
+.topbar-in{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.brand svg{width:24px;height:24px;flex:none}
+.brand b{font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.12em;white-space:nowrap}
+.brand .sep{width:1px;height:16px;background:var(--rule-strong)}
+.brand .prod{font-family:var(--font-display);font-weight:600;font-size:13.5px;letter-spacing:-.01em;color:var(--ink-2);white-space:nowrap}
+.topnav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.topnav a{text-decoration:none;font-size:14px;font-weight:500;color:var(--ink-2);padding:8px 11px;border-radius:9px;white-space:nowrap}
+.topnav a:hover{background:rgba(22,24,27,.06);color:var(--ink)}
+.topnav .nav-cta{background:var(--ink);color:#FBF9F5;font-weight:600;margin-left:8px;padding:9px 14px}
+.topnav .nav-cta:hover{background:#26292E;color:#fff}
+@media (max-width:860px){.topnav a:not(.nav-cta){display:none}.brand .prod,.brand .sep{display:none}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.01em;padding:13px 20px;border-radius:12px;border:1.5px solid var(--ink);transition:transform .12s ease,background .12s ease,color .12s ease,box-shadow .12s ease;cursor:pointer;text-align:center}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--orange);border-color:var(--orange);color:#1A0E04;box-shadow:0 6px 18px rgba(243,112,33,.24)}
+.btn-primary:hover{background:var(--orange-hi)}
+.btn-dark{background:var(--ink);border-color:var(--ink);color:#FBF9F5}
+.btn-dark:hover{background:#2A2D32}
+.btn-ghost{background:transparent;border-color:var(--rule-strong);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink);background:#fff}
+.btn-sm{padding:10px 14px;font-size:14px;border-radius:10px}
+.btn-block{width:100%}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(36px,6vw,76px) 0 clamp(28px,4vw,52px)}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(24px,4vw,56px);align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
+.eyebrow i{width:8px;height:8px;background:var(--orange);border-radius:2px;display:inline-block;flex:none}
+.hero h1{font-size:clamp(38px,5.4vw,68px);margin:16px 0 18px;letter-spacing:-.045em}
+.hero h1 .hl{color:var(--orange)}
+.hero .lead{font-size:clamp(16px,1.45vw,19px);color:var(--ink-2);max-width:36em;line-height:1.55}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero .fineprint{margin-top:16px;font-size:13.5px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 16px}
+.hero .fineprint span{display:inline-flex;align-items:center;gap:6px}
+.hero .fineprint span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--orange);flex:none}
+
+/* terminal card */
+.term{background:#16181B;color:#EFE9DD;border-radius:18px;overflow:hidden;box-shadow:0 28px 60px -24px rgba(22,24,27,.45),0 2px 0 rgba(255,255,255,.06) inset;font-family:var(--font-mono);font-size:12.5px;line-height:1.6}
+.term-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.09);color:#9C968A;font-size:11.5px}
+.term-bar i{width:9px;height:9px;border-radius:50%;background:#3A3D42;display:inline-block}
+.term-bar i:first-child{background:#F37021}
+.term-bar span{margin-left:6px}
+.term-body{padding:16px 16px 18px}
+.term .p{color:#FF9248}
+.term .cmd{color:#EFE9DD}
+.term .dim{color:#8E897F}
+.term .ok{color:#9BC48F}
+.term .miss{color:#F2B27C}
+.term .crit{color:#FF7A6E;font-weight:600}
+.term .high{color:#FF9D5C;font-weight:600}
+.term .rule{height:1px;background:rgba(255,255,255,.1);margin:12px 0}
+.term .score{font-family:var(--font-display);font-size:18px;font-weight:800;letter-spacing:-.02em;color:#FF9248}
+.term .tag{position:absolute}
+.term-row{display:flex;gap:10px;justify-content:space-between}
+.term-row .k{color:#8E897F}
+@media (max-width:960px){.hero-grid{grid-template-columns:1fr}.term{max-width:560px}}
+
+/* ---------- stats strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 0 clamp(30px,4vw,52px)}
+.stat{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:18px 20px}
+.stat b{display:block;font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.035em;color:var(--ink)}
+.stat b em{font-style:normal;color:var(--orange)}
+.stat span{display:block;margin-top:4px;font-size:13.5px;color:var(--ink-3);line-height:1.45}
+.stat small{display:block;margin-top:8px;font-size:11.5px;color:var(--ink-4);letter-spacing:.02em;text-transform:uppercase;font-weight:600}
+@media (max-width:760px){.stats{grid-template-columns:1fr}}
+
+/* ---------- disclaimer strip ---------- */
+.disclaimer{background:var(--cream);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.disclaimer-in{display:flex;gap:14px;align-items:flex-start;padding:16px var(--pad);max-width:var(--maxw);margin:0 auto}
+.disclaimer .ico{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;font-family:var(--font-display)}
+.disclaimer p{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.disclaimer b{font-weight:700;color:var(--ink)}
+
+/* ---------- sections ---------- */
+section.block{padding:clamp(46px,6vw,86px) 0}
+.sec-head{max-width:46em;margin-bottom:clamp(22px,3vw,38px)}
+.sec-head h2{font-size:clamp(28px,3.4vw,44px);margin-top:14px;letter-spacing:-.04em}
+.sec-head p{margin-top:12px;font-size:16.5px;color:var(--ink-3);line-height:1.55}
+
+/* leak cards */
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.lcard{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:20px 20px 22px;display:flex;flex-direction:column;gap:10px}
+.lcard .n{font-family:var(--font-mono);font-size:12px;color:var(--orange-deep);font-weight:600;letter-spacing:.04em}
+.lcard h3{font-size:18.5px;letter-spacing:-.025em;line-height:1.2}
+.lcard p{font-size:14px;color:var(--ink-3);line-height:1.5}
+.lcard code{font-family:var(--font-mono);font-size:12px;background:var(--paper-2);padding:1px 5px;border-radius:4px;border:1px solid var(--rule)}
+@media (max-width:980px){.cards4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.cards4{grid-template-columns:1fr}}
+
+/* ---------- self-check ---------- */
+.check-wrap{display:grid;grid-template-columns:.92fr 1.08fr;gap:clamp(18px,2.6vw,34px);align-items:start}
+.left-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.notes{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:18px 20px}
+.notes h4{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.02em;margin:0 0 8px}
+.notes h4 + ul{margin-bottom:14px}
+.notes li{position:relative;padding:0 0 0 16px;font-size:13.2px;color:var(--ink-2);line-height:1.45;margin-bottom:5px}
+.notes li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.notes ul.no li::before{content:"–";background:none;color:var(--ink-3);top:0;font-weight:700;left:1px}
+.notes code{font-family:var(--font-mono);font-size:12px;background:var(--paper-2);padding:1px 4px;border-radius:4px}
+@media (max-width:960px){.check-wrap{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.panel-head h3{font-size:14px;letter-spacing:.02em;font-family:var(--font-display);font-weight:700;display:flex;align-items:center;gap:8px}
+.panel-head .dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.panel-body{padding:18px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:7px}
+.field-row{display:flex;gap:8px;flex-wrap:wrap}
+.field input{flex:1;min-width:200px;font-family:var(--font-mono);font-size:14px;padding:12px 13px;border:1.5px solid var(--rule-strong);border-radius:11px;background:#fff;color:var(--ink)}
+.field input::placeholder{color:var(--ink-4)}
+.field input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(243,112,33,.18)}
+.err{margin-top:8px;font-size:13px;color:var(--crit);font-weight:600;min-height:1.2em}
+.demo-note{margin-top:12px;font-size:12.5px;color:var(--ink-3);line-height:1.5;background:var(--paper-2);border:1px dashed var(--rule-strong);border-radius:10px;padding:10px 12px}
+.demo-note b{color:var(--ink)}
+.scan-log{margin-top:14px;font-family:var(--font-mono);font-size:12.5px;color:var(--ink-2);background:#16181B;color:#EFE9DD;border-radius:12px;padding:12px 14px;line-height:1.7;display:none}
+.scan-log.on{display:block}
+.scan-log .done{color:#9BC48F}
+.scan-log .wait{color:#FF9248}
+details.selfsite{margin-top:16px;border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
+details.selfsite summary{cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:600;color:var(--ink-2);list-style:none;display:flex;gap:8px;align-items:center}
+details.selfsite summary::-webkit-details-marker{display:none}
+details.selfsite summary::before{content:"+";font-family:var(--font-mono);color:var(--orange-deep);font-weight:700}
+details.selfsite[open] summary::before{content:"–"}
+details.selfsite pre{margin:0;padding:0 14px 14px;font-family:var(--font-mono);font-size:11.5px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* result */
+.result{display:none}
+.result.on{display:block}
+.result .rhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.result .rhead h3{font-family:var(--font-display);font-size:16px;letter-spacing:-.02em;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-display);font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--med-bg);color:var(--med);border:1px solid rgba(128,96,0,.25)}
+.pill.demo{background:var(--paper-2);color:var(--ink-3);border-color:var(--rule-strong)}
+.rsum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.grade{font-family:var(--font-display);font-weight:800;font-size:30px;letter-spacing:-.04em;line-height:1;color:var(--crit)}
+.grade small{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--ink-3);display:block;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 8px;border-radius:7px}
+.chip.critical{background:var(--crit-bg);color:var(--crit)}
+.chip.high{background:var(--high-bg);color:var(--high)}
+.chip.medium{background:var(--med-bg);color:var(--med)}
+.chip.low{background:var(--low-bg);color:var(--low)}
+.chip.info{background:var(--info-bg);color:var(--info)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.findings{padding:6px 18px 18px}
+.fitem{padding:14px 0;border-bottom:1px solid var(--rule)}
+.fitem:last-child{border-bottom:none}
+.fitem .ft{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.fitem .sev{flex:none;font-family:var(--font-display);font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:3px 7px;border-radius:6px;margin-top:2px}
+.sev.critical{background:var(--crit-bg);color:var(--crit)}
+.sev.high{background:var(--high-bg);color:var(--high)}
+.sev.medium{background:var(--med-bg);color:var(--med)}
+.sev.low{background:var(--low-bg);color:var(--low)}
+.sev.info{background:var(--info-bg);color:var(--info)}
+.fitem b.t{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.fitem p{font-size:13.5px;color:var(--ink-3);margin-top:4px;line-height:1.5}
+.fitem .meta{margin-top:6px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3);white-space:pre-wrap;overflow-wrap:anywhere}
+.fitem .meta span{color:var(--orange-deep)}
+.next{background:var(--ink);color:#EFE9DD;padding:18px;border-radius:14px;margin:0 18px 18px}
+.next h4{font-size:14px;letter-spacing:.06em;text-transform:uppercase;font-family:var(--font-display);font-weight:700;color:#FF9248;margin-bottom:8px}
+.next p{font-size:13.5px;color:#CFC9BD;line-height:1.5}
+.next ul{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0 14px;font-size:13px;color:#EFE9DD}
+.next li{display:flex;gap:7px;align-items:baseline}
+.next li::before{content:"→";color:#FF9248;flex:none}
+.next .btn{padding:10px 14px;font-size:14px}
+@media (max-width:560px){.next ul{grid-template-columns:1fr}}
+
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:step}
+.step{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:20px;position:relative}
+.step .num{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--orange-deep);letter-spacing:.04em}
+.step h3{font-size:18px;margin:8px 0 6px;letter-spacing:-.02em}
+.step p{font-size:13.5px;color:var(--ink-3);line-height:1.5}
+.step .tagline{display:inline-block;margin-top:10px;font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--rule-strong);border-radius:999px;padding:3px 8px}
+@media (max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
+
+/* ---------- scope ---------- */
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.scope .box{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:22px 24px}
+.scope .box.dark{background:var(--ink);color:#EFE9DD;border-color:var(--ink)}
+.scope h3{font-size:19px;letter-spacing:-.02em;margin-bottom:12px}
+.scope .box.dark h3{color:#FF9248}
+.scope li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.45;padding:6px 0;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+.scope .box.dark li{border-color:rgba(255,255,255,.1);color:#CFC9BD}
+.scope li:last-child{border-bottom:none}
+.scope li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange);flex:none;transform:translateY(-2px)}
+.scope .box.dark li::before{background:#FF9248}
+@media (max-width:860px){.scope{grid-template-columns:1fr}}
+
+/* ---------- pricing ---------- */
+.price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch}
+.plan{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:22px 20px 20px;display:flex;flex-direction:column}
+.plan.featured{border:1.5px solid var(--ink);box-shadow:0 20px 44px -26px rgba(22,24,27,.35);position:relative}
+.plan .top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.plan h3{font-size:17px;letter-spacing:-.02em}
+.plan .badge{font-family:var(--font-display);font-size:9.4px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:var(--orange);color:#1A0E04;border-radius:999px;padding:3px 7px;white-space:nowrap}
+.plan .price{font-family:var(--font-display);font-weight:800;font-size:38px;letter-spacing:-.04em;line-height:1}
+.plan .price small{font-size:14px;font-weight:600;letter-spacing:0;color:var(--ink-3)}
+.plan .when{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--ink-3);letter-spacing:.01em}
+.plan ul{margin:16px 0 18px;display:flex;flex-direction:column;gap:7px;flex:1}
+.plan li{display:flex;gap:8px;align-items:baseline;font-size:13.2px;line-height:1.42;color:var(--ink-2)}
+.plan li::before{content:"✓";flex:none;font-family:var(--font-display);font-weight:800;font-size:11px;color:var(--orange-deep);transform:translateY(-1px)}
+.plan .todo{margin-top:9px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.01em;color:var(--ink-4);text-align:center}
+.btn.is-pending{background:var(--paper-2);border:1.5px dashed var(--rule-strong);color:var(--ink-3);cursor:not-allowed;box-shadow:none;font-size:13.5px;padding:12px 10px}
+.btn.is-pending:hover{transform:none}
+.price-note{margin-top:16px;font-size:13px;color:var(--ink-3);line-height:1.55;max-width:62em}
+.price-note b{color:var(--ink)}
+@media (max-width:1080px){.price-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.price-grid{grid-template-columns:1fr}}
+
+/* ---------- faq ---------- */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.faq details{border-bottom:1px solid var(--rule);padding:4px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:14px 0;font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.015em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--font-mono);font-weight:400;font-size:20px;color:var(--orange-deep);line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{font-size:14px;color:var(--ink-3);line-height:1.55;padding:0 0 16px;max-width:44em}
+.faq details p + p{margin-top:-8px;padding-top:0}
+@media (max-width:860px){.faq{grid-template-columns:1fr}}
+
+/* ---------- cta band + footer ---------- */
+.ctaband{background:var(--ink);color:#EFE9DD;border-radius:22px;padding:clamp(30px,5vw,58px);display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ctaband h2{font-size:clamp(28px,3.6vw,46px);color:#FBF9F5;letter-spacing:-.04em;max-width:14em}
+.ctaband p{margin-top:12px;color:#BDB7AB;font-size:15px;max-width:34em;line-height:1.5}
+.ctaband .btn-primary{border-color:var(--orange)}
+.ctaband .btn-ghost{border-color:rgba(255,255,255,.28);color:#EFE9DD}
+.ctaband .btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.5)}
+.ctaband .ctas{display:flex;gap:10px;flex-wrap:wrap}
+footer{border-top:1px solid var(--rule);margin-top:clamp(46px,6vw,86px);padding:34px 0 40px}
+.foot-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.foot-brand{display:flex;align-items:center;gap:10px}
+.foot-brand svg{width:22px;height:22px}
+.foot-brand b{font-family:var(--font-display);font-weight:800;font-size:12.5px;letter-spacing:.12em}
+.foot-brand span{font-size:13px;color:var(--ink-3)}
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px}
+.foot-links a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent}
+.foot-links a:hover{border-color:var(--ink)}
+.foot-legal{margin-top:22px;font-size:12px;color:var(--ink-4);line-height:1.6;max-width:72em}
+.foot-legal b{color:var(--ink-3);font-weight:600}
+.todo-flag{font-family:var(--font-mono);font-size:11px;color:var(--orange-deep)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="Refined HQ — Launch Leak Check, back to top">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="gemBotTop" x1="0" y1="140" x2="0" y2="180" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#DF5F12"/><stop offset="1" stop-color="#CB4F0C"/></linearGradient></defs>
+        <polygon points="100,20 30.7,60 30.7,140" fill="#FF9248"/>
+        <polygon points="100,20 30.7,140 169.3,140" fill="#F37021"/>
+        <polygon points="100,20 169.3,60 169.3,140" fill="#E65E14"/>
+        <polygon points="30.7,140 169.3,140 100,180" fill="url(#gemBotTop)"/>
+        <path d="M30.7 140L100 20L169.3 140M30.7 140H169.3" fill="none" stroke="#FFF6E8" stroke-opacity=".6" stroke-width="1.6" stroke-linejoin="round"/>
+        <polygon points="100,20 169.3,60 169.3,140 100,180 30.7,140 30.7,60" fill="none" stroke="#C24E0E" stroke-opacity=".32" stroke-width="1.4" stroke-linejoin="round"/>
+        <text x="100" y="133" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="80" fill="#FFF6E8">R</text>
+      </svg>
+      <b>REFINED HQ</b><span class="sep" aria-hidden="true"></span><span class="prod">Launch Leak Check</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#leaks">What leaks</a>
+      <a href="#check">Free check</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="sample_report.html" target="_blank" rel="noopener">Sample report</a>
+      <a class="nav-cta" href="#check">Free self-check</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <span id="top"></span>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow"><i aria-hidden="true"></i>Launch Leak Check · for Lovable · Bolt · v0 · Cursor · Supabase</p>
+        <h1 id="hero-title">You shipped fast.<br>Did your <span class="hl">data</span><br>ship too?</h1>
+        <p class="lead">A passive, non-destructive leak check for AI-built apps. We start with what any browser can already see — your response headers and public JavaScript. After you verify ownership, we review the Supabase tables, storage buckets and auth routes behind it.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#check">Run the free self-check</a>
+          <a class="btn btn-ghost" href="sample_report.pdf" target="_blank" rel="noopener">See a sample report (PDF) →</a>
+        </div>
+        <p class="fineprint"><span>Free</span><span>No login</span><span>No database queries</span><span>Nothing stored</span></p>
+      </div>
+
+      <aside class="term" aria-label="Sample scanner output (illustrative)">
+        <div class="term-bar"><i></i><i></i><i></i><span>launchleak — passive check · sample output</span></div>
+        <div class="term-body">
+          <div><span class="p">$</span> <span class="cmd">python3 scanner.py https://app.acme-notes.example</span></div>
+          <div class="dim">HTTP 200 · 18.4 KB HTML · 3 scripts · no login · no DB queries</div>
+          <div class="rule"></div>
+          <div class="term-row"><span class="k">headers</span><span><span class="ok">HSTS ok</span> · <span class="miss">CSP missing</span> · <span class="miss">nosniff missing</span></span></div>
+          <div class="rule"></div>
+          <div><span class="crit">CRITICAL</span> service_role key in public bundle</div>
+          <div class="dim">         eyJhbGci… · role=service_role [207 chars, masked]</div>
+          <div><span class="high">HIGH</span>     Google API key pattern in public bundle</div>
+          <div class="dim">         AIzaSyB… [39 chars, masked]</div>
+          <div class="rule"></div>
+          <div class="score">SCORE 36 / 100 · Grade F</div>
+          <div class="dim">next → Launch Audit · $299 · 24–48h</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= DISCLAIMER ================= -->
+  <div class="disclaimer" role="note" aria-label="Scope and disclaimer">
+    <div class="disclaimer-in">
+      <span class="ico" aria-hidden="true">!</span>
+      <p><b>Not a legal opinion or formal penetration test.</b> Non-destructive passive check of publicly served headers &amp; configuration only. <b>Ownership verification required before any active Supabase/RLS check.</b></p>
+    </div>
+  </div>
+
+  <!-- ================= STATS ================= -->
+  <div class="wrap">
+    <div class="stats" role="list" style="padding-top:clamp(22px,3vw,34px)">
+      <div class="stat" role="listitem">
+        <b>7,403</b>
+        <span>Lovable apps found returning email addresses on first load — no login required.</span>
+        <small title="Reported Nov 2026 by German security consultancy Crissy Field with Handelsblatt">Crissy Field × Handelsblatt · Nov 2026</small>
+      </div>
+      <div class="stat" role="listitem">
+        <b>45<em>%</em></b>
+        <span>of AI-generated code samples failed OWASP Top 10 security tests.</span>
+        <small title="Veracode 2025 GenAI Code Security Report">Veracode · 2025</small>
+      </div>
+      <div class="stat" role="listitem">
+        <b>24–48<em>h</em></b>
+        <span>from ownership verification to a written report with evidence and fixes.</span>
+        <small>Launch Audit · $299</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WHAT LEAKS ================= -->
+  <section class="block" id="leaks" aria-labelledby="leaks-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><i aria-hidden="true"></i>Where AI-built apps leak</p>
+        <h2 id="leaks-title">Four places a fast launch usually forgets.</h2>
+        <p>These are the defaults that ship when an app is generated and deployed in an afternoon. None of them show up on the happy path — they show up the first time someone looks.</p>
+      </div>
+      <div class="cards4">
+        <article class="lcard">
+          <span class="n">01</span>
+          <h3>Tables without RLS</h3>
+          <p>Your Supabase anon key is public by design. If Row Level Security is off on even one table, anyone can read every row — and may be able to write.</p>
+        </article>
+        <article class="lcard">
+          <span class="n">02</span>
+          <h3>Server keys in the browser</h3>
+          <p>A <code>service_role</code> key, a Stripe live key or an OpenAI key pasted into <code>.env</code> with a public prefix ends up in plain JavaScript.</p>
+        </article>
+        <article class="lcard">
+          <span class="n">03</span>
+          <h3>Auth redirects that trust any URL</h3>
+          <p>A magic link that accepts any <code>redirect_to</code> can hand a login token to someone else's domain.</p>
+        </article>
+        <article class="lcard">
+          <span class="n">04</span>
+          <h3>Headers that were never set</h3>
+          <p>No CSP, no HSTS, no nosniff, no frame protection — small settings that matter when something else goes wrong.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FREE SELF-CHECK ================= -->
+  <section class="block" id="check" aria-labelledby="check-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><i aria-hidden="true"></i>01 · Free self-check</p>
+        <h2 id="check-title">See what your public page already gives away.</h2>
+        <p>Enter your app's URL to preview the kind of report a passive check produces. The real check is <code style="font-family:var(--font-mono);font-size:.9em">scanner.py</code> — it fetches only your page and the script files your site already serves publicly. No login, no database queries, nothing stored.</p>
+      </div>
+
+      <div class="check-wrap">
+        <!-- left: form + explanation -->
+        <div class="left-col">
+        <div class="panel">
+          <div class="panel-head"><h3><span class="dot" aria-hidden="true"></span>Passive check</h3><span class="pill demo">Interactive preview</span></div>
+          <div class="panel-body">
+            <form id="check-form" novalidate>
+              <div class="field">
+                <label for="app-url">Your app URL</label>
+                <div class="field-row">
+                  <input id="app-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-app.com" aria-describedby="url-err">
+                  <button class="btn btn-primary" type="submit">Run the free check</button>
+                </div>
+                <p class="err" id="url-err" role="alert"></p>
+              </div>
+            </form>
+            <p class="demo-note"><b>Static demo.</b> This widget does not contact your site or any server. It shows fixed illustrative sample data for the URL you type — not a live scan. To run the real passive check, use <code>scanner.py</code> on your own machine or <a href="#pricing" style="text-decoration:underline">ask for a free check</a>.</p>
+            <div class="scan-log" id="scan-log" aria-hidden="true"></div>
+
+            <details class="selfsite">
+              <summary>Real run on our own site — refined-hq.github.io (2026-12-22 22:29 KST)</summary>
+<pre>Launch Leak Check — passive public-surface scan · scanner v1.0
+Target   : https://refined-hq.github.io/  →  HTTP 200
+Scanned  : 2026-12-22 22:29 KST · passive GET only · no DB queries · nothing stored
+
+1) PUBLIC RESPONSE HEADERS
+  [ok  ] Strict-Transport-Security    max-age=31556952
+  [MISS] Content-Security-Policy      —
+  [MISS] X-Content-Type-Options       —
+  [MISS] X-Frame-Options              —
+  [note] Access-Control-Allow-Origin  *
+  [note] Referrer-Policy              —
+  [note] Server                       GitHub.com
+
+2) PUBLIC CLIENT BUNDLES
+  HTML 18,401 bytes · 1 script file fetched (1,082 bytes) · 2 inline blocks · 1 skipped (third-party) · pattern hits: 0
+
+3) FINDINGS  (86/100 · grade B)
+   1. [MEDIUM] Content-Security-Policy (CSP) header missing
+   2. [LOW   ] X-Content-Type-Options: nosniff missing
+   3. [LOW   ] Clickjacking headers missing (X-Frame-Options / frame-ancestors)
+   4. [INFO  ] CORS wildcard (Access-Control-Allow-Origin: *) on this response
+   5. [INFO  ] Referrer-Policy header not set
+
+Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
+            </details>
+          </div>
+        </div>
+
+        <div class="notes">
+          <h4>What the free check reads</h4>
+          <ul>
+            <li>Response headers: HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, CORS</li>
+            <li>Same-origin <code>&lt;script&gt;</code> files your page already serves — obvious secret prefixes</li>
+            <li>JWT role claims (anon vs service_role), decoded locally to read one field</li>
+            <li>Supabase project host referenced in the bundle</li>
+          </ul>
+          <h4>What it never does</h4>
+          <ul class="no">
+            <li>No login, no database queries, no payloads</li>
+            <li>No third-party hosts, no port scans, no brute force</li>
+            <li>No storage — and secret values are masked in the output</li>
+          </ul>
+        </div>
+        </div>
+
+        <!-- right: result (visible by default with the sample host; updates on submit) -->
+        <div class="panel result on" id="result" aria-live="polite">
+          <div class="rhead">
+            <h3 id="result-title">Preview for app.acme-notes.example</h3>
+            <span class="pill demo" id="result-note">Illustrative preview · static demo data — not a live scan</span>
+          </div>
+          <div class="rsum">
+            <div class="grade" id="r-grade">F<small>36 / 100 · sample score</small></div>
+            <div class="chips" id="r-chips">
+              <span class="chip critical">1 critical</span><span class="chip high">1 high</span><span class="chip medium">2 medium</span><span class="chip low">1 low</span><span class="chip info">1 info</span>
+            </div>
+          </div>
+          <div class="findings" id="r-findings">
+            <div class="fitem">
+              <div class="ft"><span class="sev critical">CRITICAL</span><b class="t">Supabase service_role key in public bundle</b></div>
+              <p>Decoded JWT claim says <b>role=service_role</b> — this key bypasses Row Level Security. Anyone who opens the page can read, write and delete every table.</p>
+              <div class="meta">where: <span>/assets/index-4f2a.js:1</span> · eyJhbGci… · role=service_role [207 chars, value masked]<br>fix: reset the service_role key in Supabase → Settings → API; move the call to an Edge Function; never prefix server keys with VITE_ / NEXT_PUBLIC_.</div>
+            </div>
+            <div class="fitem">
+              <div class="ft"><span class="sev high">HIGH</span><b class="t">Google API key pattern in public bundle</b></div>
+              <p>A Google API key is readable by anyone. Whether it matters depends on how tightly it is restricted by referrer and API.</p>
+              <div class="meta">where: <span>/assets/index-4f2a.js:1</span> · AIzaSyB… [39 chars, value masked]<br>fix: restrict the key by HTTP referrer and API in Google Cloud Console, or proxy the call server-side.</div>
+            </div>
+            <div class="fitem">
+              <div class="ft"><span class="sev medium">MEDIUM</span><b class="t">Content-Security-Policy (CSP) header missing</b></div>
+              <p>With no CSP, any injected script runs with full access to your page and Supabase session.</p>
+              <div class="meta">where: <span>https://app.acme-notes.example/</span> (response header)<br>fix: Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; frame-ancestors 'none'</div>
+            </div>
+            <div class="fitem">
+              <div class="ft"><span class="sev medium">MEDIUM</span><b class="t">Clickjacking headers missing (X-Frame-Options / frame-ancestors)</b></div>
+              <p>The page can be embedded in an invisible iframe and used for clickjacking.</p>
+              <div class="meta">where: <span>https://app.acme-notes.example/</span> (response header)<br>fix: X-Frame-Options: DENY   (or CSP: frame-ancestors 'none')</div>
+            </div>
+            <div class="fitem">
+              <div class="ft"><span class="sev low">LOW</span><b class="t">X-Content-Type-Options: nosniff missing</b></div>
+              <p>Browsers may MIME-sniff uploaded or user-controlled files into runnable HTML or JS.</p>
+              <div class="meta">where: <span>https://app.acme-notes.example/</span> (response header)<br>fix: X-Content-Type-Options: nosniff</div>
+            </div>
+            <div class="fitem">
+              <div class="ft"><span class="sev info">INFO</span><b class="t">Supabase anon key visible (published in the browser by design)</b></div>
+              <p>Anon keys are meant to be public — what protects your data is Row Level Security on every table. This scan cannot tell whether RLS is on. <b>Ownership verification is required before any active Supabase/RLS check.</b></p>
+              <div class="meta">where: <span>/assets/index-4f2a.js:1</span> · eyJhbGci… · role=anon [207 chars, value masked]</div>
+            </div>
+          </div>
+          <div class="next">
+            <h4>What a passive check can't see</h4>
+            <p>These need verified ownership — they are the core of the Launch Audit.</p>
+            <ul>
+              <li>Supabase RLS &amp; anon access (read-only)</li>
+              <li>Storage bucket rules</li>
+              <li>Auth redirect allow-list</li>
+              <li>IDOR on your own records</li>
+              <li>Secrets in git history</li>
+              <li>Dependency audit (npm audit)</li>
+            </ul>
+            <a class="btn btn-primary btn-sm" href="#pricing">Launch Audit — $299 · 24–48h →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="block" id="how" aria-labelledby="how-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><i aria-hidden="true"></i>How it works</p>
+        <h2 id="how-title">Passive first. Active only after you prove it's yours.</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="num">01</span>
+          <h3>Passive check</h3>
+          <p>We read your home page's response headers and the same-origin scripts it loads. No login, no payloads, no DB calls.</p>
+          <span class="tagline">Free · no account</span>
+        </article>
+        <article class="step">
+          <span class="num">02</span>
+          <h3>Verify ownership</h3>
+          <p>A read-only GitHub repo invite, or a DNS TXT record / HTML file we give you. Nothing active runs before this step.</p>
+          <span class="tagline">Before any active check</span>
+        </article>
+        <article class="step">
+          <span class="num">03</span>
+          <h3>Audit</h3>
+          <p>Read-only review of Supabase RLS &amp; anon access, storage buckets, auth redirect allow-list, secrets in bundle and git history, and <code style="font-family:var(--font-mono);font-size:.85em">npm audit</code>.</p>
+          <span class="tagline">24–48 hours</span>
+        </article>
+        <article class="step">
+          <span class="num">04</span>
+          <h3>Report &amp; fixes</h3>
+          <p>A 10–15 page report: evidence, severity, and copy-paste snippets. Add the $799 tier for a fix PR and a re-check.</p>
+          <span class="tagline">Written, yours to keep</span>
+        </article>
+      </div>
+
+      <div class="scope" style="margin-top:22px">
+        <div class="box">
+          <h3>In every audit</h3>
+          <ul>
+            <li>Supabase Row Level Security on every table + anon access check (read-only)</li>
+            <li>Storage bucket rules and public listing</li>
+            <li>Auth redirect allow-list and magic-link handling</li>
+            <li>Secrets in the client bundle and git history</li>
+            <li>Headers: CSP, HSTS, X-Content-Type-Options, X-Frame-Options, CORS</li>
+            <li>Dependency audit (<code style="font-family:var(--font-mono);font-size:.85em">npm audit</code>) for known package vulnerabilities + exposed source maps</li>
+          </ul>
+        </div>
+        <div class="box dark">
+          <h3>Ground rules</h3>
+          <ul>
+            <li>No database query before ownership is verified</li>
+            <li>No password guessing, brute force, fuzzing or load testing</li>
+            <li>Nothing outside the domains and repos you own</li>
+            <li>Your code and user data are not kept or reused</li>
+            <li>Report kept 30 days, then deleted</li>
+            <li>An audit reduces risk — it doesn't promise a leak-free site</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="block" id="pricing" aria-labelledby="pricing-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><i aria-hidden="true"></i>Pricing</p>
+        <h2 id="pricing-title">Fixed price. Clear scope. No retainer you can't cancel.</h2>
+        <p>Start free. Pay only when you want the part a passive scan can't reach.</p>
+      </div>
+
+      <div class="price-grid">
+        <article class="plan">
+          <div class="top"><h3>Free Self-Check</h3></div>
+          <div class="price">$0</div>
+          <div class="when">Right now</div>
+          <ul>
+            <li>Passive header report: HSTS, CSP, nosniff, frame, CORS</li>
+            <li>Public JS bundle secret patterns</li>
+            <li>1-page summary of header + bundle findings</li>
+            <li>No account, no email needed</li>
+          </ul>
+          <a class="btn btn-ghost btn-block" href="#check">Run the self-check ↑</a>
+        </article>
+
+        <article class="plan featured">
+          <div class="top"><h3>Launch Audit</h3><span class="badge">Most chosen</span></div>
+          <div class="price">$299</div>
+          <div class="when">Delivered in 24–48 hours</div>
+          <ul>
+            <li>Everything in Free Self-Check</li>
+            <li>Ownership-verified, read-only review</li>
+            <li>Supabase RLS &amp; anon access proof</li>
+            <li>Storage buckets &amp; auth redirect allow-list</li>
+            <li>Secrets in bundle + git history · npm audit</li>
+            <li>10–15 page report: evidence, severity, fix snippets</li>
+            <li>One Q&amp;A round by email</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="https://refinedstudiokr.gumroad.com/l/launch-audit" target="_blank" rel="noopener">Checkout — $299 →</a>
+          <div class="todo">Secure checkout on Gumroad · one-time payment</div>
+        </article>
+
+        <article class="plan">
+          <div class="top"><h3>Audit + Fix PR</h3></div>
+          <div class="price">$799</div>
+          <div class="when">Delivered in 3–5 business days</div>
+          <ul>
+            <li>Everything in Launch Audit</li>
+            <li>Top 5 fixes as a pull request — or paste-ready steps</li>
+            <li>Re-check after the fixes are applied</li>
+            <li>1-page re-check summary you can share</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="https://refinedstudiokr.gumroad.com/l/audit-fix-pr" target="_blank" rel="noopener">Checkout — $799 →</a>
+          <div class="todo">Secure checkout on Gumroad · one-time payment</div>
+        </article>
+
+        <article class="plan">
+          <div class="top"><h3>Monitor</h3></div>
+          <div class="price">$99<small> / month</small></div>
+          <div class="when">Monthly or on every deploy</div>
+          <ul>
+            <li>Re-scan after each deploy, or monthly</li>
+            <li>Delta report: new, fixed, still open</li>
+            <li>Cancel anytime</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="https://refinedstudiokr.gumroad.com/l/monitor" target="_blank" rel="noopener">Subscribe — $99/mo →</a>
+          <div class="todo">Secure checkout on Gumroad · cancel anytime</div>
+        </article>
+      </div>
+
+      <p class="price-note"><b>Checkout is handled by Gumroad</b> — secure payment, receipt by email. After checkout you get a short Next Steps PDF: reply with your app URL and we start ownership verification. Scope is fixed as listed; refunds: full refund before work starts, the unfinished portion after kickoff. Liability is limited to the fee paid.</p>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="block" id="faq" aria-labelledby="faq-title" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow"><i aria-hidden="true"></i>FAQ</p>
+        <h2 id="faq-title">Questions people ask before they say yes.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is this safe?</summary>
+          <p>Yes. The free check only reads what your server already sends to any browser: response headers and public script files. No database queries, no login attempts, nothing is stored. The paid audit runs only after you verify ownership — a read-only GitHub repo invite or a DNS TXT record / HTML file we give you.</p>
+        </details>
+        <details>
+          <summary>Do you need my repo?</summary>
+          <p>Not for the free check — a URL is enough. For the $299 Launch Audit we need read-only access to your repo (or a zip) plus ownership verification; most clients invite us to a private repo for the length of the audit. We don't keep your code or user data.</p>
+        </details>
+        <details>
+          <summary>Is this a penetration test?</summary>
+          <p>No. It is a focused launch-readiness review of the places AI-built apps usually leak: Supabase RLS, client-side keys, storage rules, auth redirects and headers. Not a legal opinion or formal penetration test, and no audit can promise completeness.</p>
+        </details>
+        <details>
+          <summary>What if you find nothing?</summary>
+          <p>You get a short report saying so, with the list of what was checked. If there are no high or critical findings, the report still lists medium and low hardening items and what was verified.</p>
+        </details>
+        <details>
+          <summary>Which stacks do you cover?</summary>
+          <p>Apps built with Lovable, Bolt, v0, Cursor, Replit or Base44, and anything on Supabase with Vercel, Netlify or Cloudflare Pages. If your stack is different, ask first — the scope is fixed per audit.</p>
+        </details>
+        <details>
+          <summary>How do refunds work?</summary>
+          <p>Full refund before work starts. After kickoff, the unfinished portion is refunded. Liability is limited to the fee paid.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <div class="wrap">
+    <section class="ctaband" aria-labelledby="cta-title">
+      <div>
+        <h2 id="cta-title">Find out before someone else does.</h2>
+        <p>Run the free check in two minutes. If anything looks off, the Launch Audit tells you exactly what — and how to fix it — in 24–48 hours.</p>
+      </div>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#check">Run the free self-check</a>
+        <a class="btn btn-ghost" href="sample_report.html" target="_blank" rel="noopener">Read the sample report →</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <polygon points="100,20 30.7,60 30.7,140" fill="#FF9248"/>
+            <polygon points="100,20 30.7,140 169.3,140" fill="#F37021"/>
+            <polygon points="100,20 169.3,60 169.3,140" fill="#E65E14"/>
+            <polygon points="30.7,140 169.3,140 100,180" fill="#CB4F0C"/>
+          </svg>
+          <div><b>REFINED HQ</b><br><span>Launch Leak Check · Seoul, Republic of Korea</span></div>
+        </div>
+        <nav class="foot-links" aria-label="Footer">
+          <a href="sample_report.html">Sample report (HTML)</a>
+          <a href="sample_report.pdf">Sample report (PDF)</a>
+          <a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a href="mailto:chuckylch@naver.com">chuckylch@naver.com</a>
+        </nav>
+      </div>
+      <p class="foot-legal"><b>Not a legal opinion or formal penetration test.</b> Non-destructive passive check of publicly served headers &amp; configuration only. Ownership verification required before any active Supabase/RLS check. Audit findings are a point-in-time review and do not guarantee that a site is free of other issues. Liability is limited to the fee paid.<br>© 2026 Refined HQ · Seoul, Republic of Korea · Checkout by Gumroad · <a href="mailto:chuckylch@naver.com">chuckylch@naver.com</a></p>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var form = document.getElementById('check-form');
+  var input = document.getElementById('app-url');
+  var err = document.getElementById('url-err');
+  var log = document.getElementById('scan-log');
+  var result = document.getElementById('result');
+  var title = document.getElementById('result-title');
+  var note = document.getElementById('result-note');
+  var timers = [];
+
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function normalize(raw) {
+    var v = (raw || '').trim();
+    if (!v) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+    try {
+      var u = new URL(v);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+      if (!u.hostname || u.hostname.indexOf('.') === -1) return null;
+      return u;
+    } catch (e) { return null; }
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    clearTimers();
+    var u = normalize(input.value);
+    if (!u) {
+      err.textContent = 'Enter a URL like https://your-app.com';
+      input.focus();
+      return;
+    }
+    err.textContent = '';
+    result.classList.remove('on');
+    log.classList.add('on');
+    log.setAttribute('aria-hidden', 'false');
+    var steps = [
+      ['Reading response headers …', 0],
+      ['Reading public script bundle …', 420],
+      ['Checking JWT role claims (anon vs service_role) …', 840],
+      ['Scoring …', 1260]
+    ];
+    log.innerHTML = '';
+    steps.forEach(function (s) {
+      timers.push(setTimeout(function () {
+        var prev = log.querySelector('.wait');
+        if (prev) { prev.className = 'done'; prev.textContent = '✓ ' + prev.textContent.replace(/^✓ /, ''); }
+        var line = document.createElement('div');
+        line.className = 'wait';
+        line.textContent = s[0];
+        log.appendChild(line);
+      }, s[1]));
+    });
+    timers.push(setTimeout(function () {
+      var last = log.querySelector('.wait');
+      if (last) { last.className = 'done'; last.textContent = '✓ ' + last.textContent.replace(/^✓ /, ''); }
+      title.textContent = 'Preview for ' + u.hostname;
+      note.textContent = 'Illustrative preview · static demo data — not a live scan';
+      result.classList.add('on');
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 1650));
+  });
+
+})();
+</script>
+</body>
+</html>
