@@ -271,6 +271,7 @@ details.selfsite pre{margin:0;padding:0 14px 14px;font-family:var(--font-mono);f
 .btn.is-pending:hover{transform:none}
 .price-note{margin-top:16px;font-size:13px;color:var(--ink-3);line-height:1.55;max-width:62em}
 .price-note b{color:var(--ink)}
+.price-note a{color:var(--orange-deep);font-weight:600;text-decoration:underline}
 @media (max-width:1080px){.price-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:600px){.price-grid{grid-template-columns:1fr}}
 /* ---------- also: AI bill leak audit + bundle ---------- */
@@ -727,7 +728,7 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         </article>
       </div>
 
-      <p class="price-note"><b>Checkout is handled by Gumroad</b> — secure payment, receipt by email. After checkout you get a 1-page Next Steps PDF; reply with your app URL and we start ownership verification. Scope is fixed as listed. Refunds: full refund before work starts; after kickoff, the share of the fee for work not yet delivered. Liability is limited to the fee paid.</p>
+      <p class="price-note"><b>Checkout is handled by Gumroad</b> — secure payment, receipt by email. After checkout you get a 1-page Next Steps PDF linking to the <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2BoEzCmUtO0fmnjEe21ujFDM_jscGpLNO16aSi-znE1sinA/viewform" target="_blank" rel="noopener">60-second intake form</a> — submit your order email and app URL there and we start ownership verification. Prefer email? <a href="mailto:chuckylch@naver.com">chuckylch@naver.com</a> works too. Scope is fixed as listed. Refunds: full refund before work starts; after kickoff, the share of the fee for work not yet delivered. Liability is limited to the fee paid.</p>
 
       <div class="also-head">
         <h3>AI &amp; cloud bill leaks — the second audit</h3>
@@ -779,6 +780,10 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         <h2 id="faq-title">Questions people ask before they say yes.</h2>
       </div>
       <div class="faq">
+        <details>
+          <summary>What happens after checkout?</summary>
+          <p>You get a Gumroad receipt and a 1-page Next Steps PDF. It links to the <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2BoEzCmUtO0fmnjEe21ujFDM_jscGpLNO16aSi-znE1sinA/viewform" target="_blank" rel="noopener" style="text-decoration:underline">60-second intake form</a> — enter your order email, your app URL and the tier you bought. Submitting it starts your audit: we reply by email with the one next step — a read-only GitHub repo invite, or a DNS TXT record / HTML file for ownership verification. Never paste passwords, API keys, or service_role tokens into the form. Prefer email? Reply to your receipt or write to <a href="mailto:chuckylch@naver.com" style="text-decoration:underline">chuckylch@naver.com</a>.</p>
+        </details>
         <details>
           <summary>Is this safe?</summary>
           <p>Yes. The free check only reads what your server already sends to any browser: response headers and public script files. No database queries, no login attempts, nothing is stored. The paid audit runs only after you verify ownership — a read-only GitHub repo invite or a DNS TXT record / HTML file we give you.</p>
