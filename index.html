@@ -89,6 +89,8 @@ ul{margin:0;padding:0;list-style:none}
 .hero .fineprint{margin-top:16px;font-size:13.5px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 16px}
 .hero .fineprint span{display:inline-flex;align-items:center;gap:6px}
 .hero .fineprint span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--orange);flex:none}
+.hero .pricelink{margin-top:14px;font-family:var(--font-display);font-weight:700;font-size:14.5px}
+.hero .pricelink a{color:var(--orange-deep);text-decoration:underline;text-underline-offset:3px}
 
 /* terminal card */
 .term{background:#16181B;color:#EFE9DD;border-radius:18px;overflow:hidden;box-shadow:0 28px 60px -24px rgba(22,24,27,.45),0 2px 0 rgba(255,255,255,.06) inset;font-family:var(--font-mono);font-size:12.5px;line-height:1.6}
@@ -129,6 +131,7 @@ ul{margin:0;padding:0;list-style:none}
 
 /* ---------- sections ---------- */
 section.block{padding:clamp(46px,6vw,86px) 0}
+section[id]{scroll-margin-top:76px}
 .sec-head{max-width:46em;margin-bottom:clamp(22px,3vw,38px)}
 .sec-head h2{font-size:clamp(28px,3.4vw,44px);margin-top:14px;letter-spacing:-.04em}
 .sec-head p{margin-top:12px;font-size:16.5px;color:var(--ink-3);line-height:1.55}
@@ -243,6 +246,14 @@ details.selfsite pre{margin:0;padding:0 14px 14px;font-family:var(--font-mono);f
 @media (max-width:860px){.scope{grid-template-columns:1fr}}
 
 /* ---------- pricing ---------- */
+.chooser{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}
+.choose{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:16px 18px}
+.choose.hot{border:1.5px solid var(--ink);background:var(--cream)}
+.choose-q{display:block;font-family:var(--font-display);font-weight:800;font-size:15.5px;letter-spacing:-.015em;margin-bottom:5px}
+.choose p{font-size:13.2px;color:var(--ink-2);line-height:1.45}
+.choose b{color:var(--ink);font-weight:700}
+.choose p a{color:var(--orange-deep);font-weight:600;text-decoration:underline}
+@media (max-width:860px){.chooser{grid-template-columns:1fr}}
 .price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch}
 .plan{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:22px 20px 20px;display:flex;flex-direction:column}
 .plan.featured{border:1.5px solid var(--ink);box-shadow:0 20px 44px -26px rgba(22,24,27,.35);position:relative}
@@ -344,11 +355,12 @@ footer{border-top:1px solid var(--rule);margin-top:clamp(46px,6vw,86px);padding:
       <div>
         <p class="eyebrow"><i aria-hidden="true"></i>Launch Leak Check · for Lovable · Bolt · v0 · Cursor · Supabase</p>
         <h1 id="hero-title">You shipped fast.<br>Did your <span class="hl">data</span><br>ship too?</h1>
-        <p class="lead">A passive, non-destructive leak check for AI-built apps. We start with what any browser can already see — your response headers and public JavaScript. After you verify ownership, we review the Supabase tables, storage buckets and auth routes behind it.</p>
+        <p class="lead">A passive, non-destructive leak audit for AI-built apps — from a free self-check to a written <b>$299</b> audit in 24–48 hours. We start with what any browser can already see: response headers and public JavaScript. After you verify ownership, we review the Supabase tables, storage buckets and auth routes behind it.</p>
         <div class="ctas">
           <a class="btn btn-primary" href="#check">Run the free self-check</a>
           <a class="btn btn-ghost" href="sample_report.pdf" target="_blank" rel="noopener">See a sample report (PDF) →</a>
         </div>
+        <p class="pricelink"><a href="#pricing">See pricing &amp; bundles — paid audits from $299 ↓</a></p>
         <p class="fineprint"><span>Free</span><span>No login</span><span>No database queries</span><span>Nothing stored</span></p>
       </div>
 
@@ -459,7 +471,7 @@ footer{border-top:1px solid var(--rule);margin-top:clamp(46px,6vw,86px);padding:
                 <p class="err" id="url-err" role="alert"></p>
               </div>
             </form>
-            <p class="demo-note"><b>Static demo.</b> This widget does not contact your site or any server. It shows fixed illustrative sample data for the URL you type — not a live scan. To run the real passive check, use <code>scanner.py</code> on your own machine or <a href="#pricing" style="text-decoration:underline">ask for a free check</a>.</p>
+            <p class="demo-note"><b>Static demo.</b> This widget does not contact your site or any server. It shows fixed illustrative sample data for the URL you type — not a live scan. To run the real passive check, use <code>scanner.py</code> on your own machine or <a href="mailto:chuckylch@naver.com?subject=Free%20leak%20check%20request&amp;body=My%20app%20URL%3A%20" style="text-decoration:underline">email us for a free check</a>.</p>
             <div class="scan-log" id="scan-log" aria-hidden="true"></div>
 
             <details class="selfsite">
@@ -638,7 +650,22 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
       <div class="sec-head">
         <p class="eyebrow"><i aria-hidden="true"></i>Pricing</p>
         <h2 id="pricing-title">Fixed price. Clear scope. No retainer you can't cancel.</h2>
-        <p>Start free. Pay only when you want the part a passive scan can't reach.</p>
+        <p>Start free, then choose the audit that matches the risk: app data leaks, AI &amp; cloud spend, or both in the bundle.</p>
+      </div>
+
+      <div class="chooser" aria-label="Which audit do I need?">
+        <div class="choose">
+          <span class="choose-q">Is my app's data exposed?</span>
+          <p>Open Supabase tables, keys in the bundle, auth redirects or missing headers → run the <a href="#check">free self-check</a>, then <b>Launch Audit · $299</b> (24–48h). Need the code fixes too? <b>Audit + Fix PR · $799</b>.</p>
+        </div>
+        <div class="choose">
+          <span class="choose-q">Is my AI or cloud bill running high?</span>
+          <p>Retry loops, oversized models, uncached prompts, missing spend caps → <b>AI Bill Leak Audit · $299</b> (72h).</p>
+        </div>
+        <div class="choose hot">
+          <span class="choose-q">Both?</span>
+          <p>Get both audits in one order → <b>Launch Safety Bundle · $499</b>. $299 + $299 bought separately is $598 — you save $99.</p>
+        </div>
       </div>
 
       <div class="price-grid">
@@ -656,7 +683,7 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         </article>
 
         <article class="plan featured">
-          <div class="top"><h3>Launch Audit</h3><span class="badge">Most chosen</span></div>
+          <div class="top"><h3>Launch Audit</h3><span class="badge">Start here</span></div>
           <div class="price">$299</div>
           <div class="when">Delivered in 24–48 hours</div>
           <ul>
@@ -700,10 +727,10 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         </article>
       </div>
 
-      <p class="price-note"><b>Checkout is handled by Gumroad</b> — secure payment, receipt by email. After checkout you get a short Next Steps PDF: reply with your app URL and we start ownership verification. Scope is fixed as listed; refunds: full refund before work starts, the unfinished portion after kickoff. Liability is limited to the fee paid.</p>
+      <p class="price-note"><b>Checkout is handled by Gumroad</b> — secure payment, receipt by email. After checkout you get a 1-page Next Steps PDF; reply with your app URL and we start ownership verification. Scope is fixed as listed. Refunds: full refund before work starts; after kickoff, the share of the fee for work not yet delivered. Liability is limited to the fee paid.</p>
 
       <div class="also-head">
-        <h3>Also: stop runaway AI &amp; cloud bills</h3>
+        <h3>AI &amp; cloud bill leaks — the second audit</h3>
         <p>AI-built apps pay per token and per build. A second 72-hour audit maps the retry loops, oversized model defaults, uncached prompts and missing spend caps that quietly run up your AI and cloud bill. <a href="sample_bill_report.html" target="_blank" rel="noopener">Sample AI Bill Leak report (HTML)</a> · <a href="sample_bill_report.pdf" target="_blank" rel="noopener">PDF</a></p>
       </div>
 
@@ -727,12 +754,12 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         <article class="plan featured">
           <div class="top"><h3>Launch Safety Bundle</h3><span class="badge">Best value · Save $99</span></div>
           <div class="price">$499<small class="save"> · save $99</small></div>
-          <div class="when">Delivered in 72 hours · both audits</div>
+          <div class="when">Delivered in 72 hours · both audits (bought separately: $598)</div>
           <ul>
-            <li>Launch Audit ($299): leak check, ownership-verified</li>
-            <li>AI Bill Leak Audit ($299): AI &amp; cloud spend leaks</li>
-            <li>Both audits for $499 — you save $99</li>
-            <li>Two 1-page PDFs: remediation summary + spend-leak report with fix snippets</li>
+            <li>Launch Audit ($299): leak check, ownership-verified — report with evidence and fix snippets</li>
+            <li>AI Bill Leak Audit ($299): AI &amp; cloud spend leaks — dollar estimates + exact cap settings</li>
+            <li>$299 + $299 bought separately = $598 → both for $499 — save $99</li>
+            <li>Two 1-page reports: launch remediation summary + AI bill-leak report</li>
             <li>One Q&amp;A round by email</li>
           </ul>
           <a class="btn btn-primary btn-block" href="https://refinedstudiokr.gumroad.com/l/launch-safety-bundle" target="_blank" rel="noopener">Checkout — $499 →</a>
@@ -740,7 +767,7 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         </article>
       </div>
 
-      <p class="price-note"><b>AI Bill Leak Audit and Launch Safety Bundle:</b> Not a legal opinion, financial guarantee, or formal penetration test. Non-destructive review of publicly served config or read-only files you explicitly provide. Savings are estimates based on the usage you provide — not a guarantee. No logins to your AI provider or billing accounts; no access to billing passwords. Scope is fixed as listed; refunds: full refund before work starts, the unfinished portion after kickoff. Liability is limited to the fee paid.</p>
+      <p class="price-note"><b>AI Bill Leak Audit and Launch Safety Bundle:</b> Not a legal opinion, financial guarantee, or formal penetration test. Non-destructive review of publicly served config or read-only files you explicitly provide. Savings are estimates based on the usage you provide — not a guarantee. No logins to your AI provider or billing accounts; no access to billing passwords. Scope is fixed as listed. Refunds: full refund before work starts; after kickoff, the share of the fee for work not yet delivered. Liability is limited to the fee paid.</p>
     </div>
   </section>
 
@@ -774,7 +801,7 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         </details>
         <details>
           <summary>How do refunds work?</summary>
-          <p>Full refund before work starts. After kickoff, the unfinished portion is refunded. Liability is limited to the fee paid.</p>
+          <p>Full refund before work starts. After kickoff, you get back the share of the fee for work not yet delivered. Liability is limited to the fee paid.</p>
         </details>
         <details>
           <summary>What is the AI Bill Leak Audit?</summary>
@@ -782,7 +809,7 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         </details>
         <details>
           <summary>What does the Launch Safety Bundle include?</summary>
-          <p>Both audits — Launch Audit ($299) and AI Bill Leak Audit ($299) — for $499, saving $99. Both are read-only after ownership verification and delivered within 72 hours as two 1-page reports with fix snippets and one Q&amp;A round by email.</p>
+          <p>Both audits — Launch Audit ($299) and AI Bill Leak Audit ($299) — for $499, saving $99 ($598 bought separately). Both are read-only after ownership verification and delivered within 72 hours as two 1-page reports with fix snippets and one Q&amp;A round by email.</p>
         </details>
       </div>
     </div>
