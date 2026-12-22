@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Launch Leak Check — passive leak audit for AI-built apps · Refined HQ</title>
-<meta name="description" content="Launch Leak Check is a passive, non-destructive leak audit for apps built with Lovable, Bolt, v0, Cursor and Supabase. Free self-check of public headers and client bundles; $299 ownership-verified audit in 24–48h; $799 audit + fix PR + re-check.">
+<meta name="description" content="Launch Leak Check is a passive, non-destructive leak audit for apps built with Lovable, Bolt, v0, Cursor and Supabase. Free self-check of public headers and client bundles; $299 ownership-verified audit in 24–48h; $799 audit + fix PR + re-check; $299 AI Bill Leak Audit for runaway AI and cloud bills; $499 Launch Safety Bundle (both audits, save $99).">
 <meta name="theme-color" content="#FBF9F5">
 <meta name="color-scheme" content="light">
 <!--
@@ -262,6 +262,14 @@ details.selfsite pre{margin:0;padding:0 14px 14px;font-family:var(--font-mono);f
 .price-note b{color:var(--ink)}
 @media (max-width:1080px){.price-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:600px){.price-grid{grid-template-columns:1fr}}
+/* ---------- also: AI bill leak audit + bundle ---------- */
+.also-head{margin:clamp(26px,3.4vw,40px) 0 14px;padding-top:24px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:10px 22px;align-items:baseline;flex-wrap:wrap}
+.also-head h3{font-size:clamp(20px,2.3vw,28px);letter-spacing:-.03em}
+.also-head p{font-size:14px;color:var(--ink-3);line-height:1.5;max-width:58em}
+.also-head a{color:var(--orange-deep);font-weight:600;text-decoration:underline}
+.price-grid.price-grid-2{grid-template-columns:repeat(2,1fr)}
+.plan .price small.save{color:var(--orange-deep);font-weight:800}
+@media (max-width:700px){.price-grid.price-grid-2{grid-template-columns:1fr}}
 
 /* ---------- faq ---------- */
 .faq{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
@@ -693,6 +701,46 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
       </div>
 
       <p class="price-note"><b>Checkout is handled by Gumroad</b> — secure payment, receipt by email. After checkout you get a short Next Steps PDF: reply with your app URL and we start ownership verification. Scope is fixed as listed; refunds: full refund before work starts, the unfinished portion after kickoff. Liability is limited to the fee paid.</p>
+
+      <div class="also-head">
+        <h3>Also: stop runaway AI &amp; cloud bills</h3>
+        <p>AI-built apps pay per token and per build. A second 72-hour audit maps the retry loops, oversized model defaults, uncached prompts and missing spend caps that quietly run up your AI and cloud bill. <a href="sample_bill_report.html" target="_blank" rel="noopener">Sample AI Bill Leak report (HTML)</a> · <a href="sample_bill_report.pdf" target="_blank" rel="noopener">PDF</a></p>
+      </div>
+
+      <div class="price-grid price-grid-2">
+        <article class="plan">
+          <div class="top"><h3>AI Bill Leak Audit</h3></div>
+          <div class="price">$299</div>
+          <div class="when">Delivered in 72 hours</div>
+          <ul>
+            <li>Read-only repo + sanitized usage screenshots — no logins</li>
+            <li>Retry loops, oversized model defaults, uncached system prompts, full-history resends</li>
+            <li>Missing spend caps at your AI provider, Vercel &amp; Supabase — and what each cap really covers</li>
+            <li>$ estimate per finding + exact cap settings to apply</li>
+            <li>1-page remediation PDF with copy-paste fix snippets</li>
+            <li>One Q&amp;A round by email</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="https://refinedstudiokr.gumroad.com/l/ai-bill-leak-audit" target="_blank" rel="noopener">Checkout — $299 →</a>
+          <div class="todo">Secure checkout on Gumroad · one-time payment</div>
+        </article>
+
+        <article class="plan featured">
+          <div class="top"><h3>Launch Safety Bundle</h3><span class="badge">Best value · Save $99</span></div>
+          <div class="price">$499<small class="save"> · save $99</small></div>
+          <div class="when">Delivered in 72 hours · both audits</div>
+          <ul>
+            <li>Launch Audit ($299): leak check, ownership-verified</li>
+            <li>AI Bill Leak Audit ($299): AI &amp; cloud spend leaks</li>
+            <li>Both audits for $499 — you save $99</li>
+            <li>Two 1-page PDFs: remediation summary + spend-leak report with fix snippets</li>
+            <li>One Q&amp;A round by email</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="https://refinedstudiokr.gumroad.com/l/launch-safety-bundle" target="_blank" rel="noopener">Checkout — $499 →</a>
+          <div class="todo">Secure checkout on Gumroad · one-time payment</div>
+        </article>
+      </div>
+
+      <p class="price-note"><b>AI Bill Leak Audit and Launch Safety Bundle:</b> not a legal opinion, financial guarantee, or formal penetration test. Non-destructive review of publicly served config or read-only files you explicitly provide. Savings are estimates based on the usage you provide — not a guarantee. No logins to your AI provider or billing accounts; no access to billing passwords. Scope is fixed as listed; refunds: full refund before work starts, the unfinished portion after kickoff. Liability is limited to the fee paid.</p>
     </div>
   </section>
 
@@ -728,6 +776,14 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
           <summary>How do refunds work?</summary>
           <p>Full refund before work starts. After kickoff, the unfinished portion is refunded. Liability is limited to the fee paid.</p>
         </details>
+        <details>
+          <summary>What is the AI Bill Leak Audit?</summary>
+          <p>A fixed-price 72-hour review of where an AI-built app's AI and cloud bill leaks: retry loops, oversized model defaults, uncached system prompts and full-history resends, and missing spend caps across your AI provider, Vercel and Supabase. You send a read-only repo invite (or zip) and sanitized usage screenshots; you get a 1-page report with a dollar estimate per finding, exact cap settings and copy-paste fix snippets. Savings are estimates, not a guarantee — <a href="sample_bill_report.pdf" target="_blank" rel="noopener" style="text-decoration:underline">see the sample report</a>.</p>
+        </details>
+        <details>
+          <summary>What does the Launch Safety Bundle include?</summary>
+          <p>Both audits — Launch Audit ($299) and AI Bill Leak Audit ($299) — for $499, saving $99. Both are read-only after ownership verification and delivered within 72 hours as two 1-page reports with fix snippets and one Q&amp;A round by email.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -761,6 +817,8 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
         <nav class="foot-links" aria-label="Footer">
           <a href="sample_report.html">Sample report (HTML)</a>
           <a href="sample_report.pdf">Sample report (PDF)</a>
+          <a href="sample_bill_report.html">Sample AI bill report (HTML)</a>
+          <a href="sample_bill_report.pdf">Sample AI bill report (PDF)</a>
           <a href="#how">How it works</a>
           <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
