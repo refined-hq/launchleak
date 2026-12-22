@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Bill Leak Audit — Sample Report (anonymized) · Refined HQ</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Plus Jakarta Sans';src:url('assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:'Geist';src:url('assets/fonts/geist-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('assets/fonts/geist-mono-latin.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --bg:#FBF9F5; --ink:#16181B; --ink-2:#3A3833; --ink-3:#5E5A51; --ink-4:#8A857B;
+  --rule:rgba(22,24,27,.16); --rule-2:rgba(22,24,27,.3);
+  --orange:#F37021; --orange-deep:#C25711; --orange-tint:#FFF1E6; --cream:#FFF6E8;
+  --crit:#A8231B; --crit-bg:#FBE7E4; --high:#A94A08; --high-bg:#FFEBD9;
+  --med:#806000; --med-bg:#FFF2CC; --low:#4E5D45; --low-bg:#EBEFE2; --info:#5D5950; --info-bg:#EFEBE1;
+  --ok:#3E6B3E; --ok-bg:#E6F0E4;
+  --font-display:'Plus Jakarta Sans',system-ui,sans-serif;
+  --font-body:'Geist',system-ui,sans-serif;
+  --font-mono:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+html,body{background:#E9E4D9}
+body{font-family:var(--font-body);color:var(--ink);font-size:10.6px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.sheet{width:210mm;height:297mm;margin:18px auto;background:var(--bg);padding:7.5mm 10mm 6mm;box-shadow:0 20px 60px -20px rgba(22,24,27,.35);display:flex;flex-direction:column;overflow:hidden}
+@media print{.sheet{margin:0;box-shadow:none}html,body{background:var(--bg)}}
+
+h1,h2,h3{font-family:var(--font-display);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+code,pre{font-family:var(--font-mono)}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:1.5px solid var(--ink);padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand svg{width:22px;height:22px}
+.brand b{font-family:var(--font-display);font-size:10.5px;font-weight:800;letter-spacing:.13em}
+.brand span{display:block;font-size:9.4px;color:var(--ink-3);letter-spacing:.02em}
+.docmeta{text-align:right;font-size:9.2px;color:var(--ink-3);line-height:1.42}
+.docmeta b{display:block;font-family:var(--font-display);font-size:10.4px;letter-spacing:.08em;color:var(--ink)}
+
+/* title */
+.title-row{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;padding:6px 0 4px}
+.title-row h1{font-size:22px;letter-spacing:-.04em}
+.title-row h1 em{font-style:normal;color:var(--orange)}
+.client{margin-top:4px;font-size:9.5px;color:var(--ink-3);line-height:1.4}
+.client b{color:var(--ink-2);font-weight:600}
+.redact{flex:none;max-width:64mm;font-size:8.5px;line-height:1.36;color:var(--ink-2);background:var(--cream);border:1px solid var(--rule);border-radius:5px;padding:4px 7px}
+.redact b{font-weight:700}
+
+/* summary */
+.summary{display:grid;grid-template-columns:34mm 1fr;gap:8px;margin-top:4px}
+.scorebox{background:var(--ink);color:#EFE9DD;border-radius:6px;padding:5px 8px;display:flex;flex-direction:column;justify-content:center}
+.scorebox .g{font-family:var(--font-display);font-size:24px;font-weight:800;line-height:1;color:#FF9248}
+.scorebox .s{font-size:8.4px;color:#CFC9BD;margin-top:1px}
+.scorebox .v{font-size:8.2px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;margin-top:5px;color:#FFB27A}
+.blurb{font-size:9.4px;color:var(--ink-2);line-height:1.42}
+.blurb b{color:var(--ink)}
+.counts{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.c{font-family:var(--font-display);font-size:8.1px;font-weight:800;letter-spacing:.07em;padding:2px 6px;border-radius:4px}
+.c.critical{background:var(--crit-bg);color:var(--crit)} .c.high{background:var(--high-bg);color:var(--high)}
+.c.medium{background:var(--med-bg);color:var(--med)} .c.low{background:var(--low-bg);color:var(--low)} .c.info{background:var(--info-bg);color:var(--info)}
+.spendmap{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:8.9px;color:var(--ink-2);background:var(--paper-2,#F5F2EA);border:1px solid var(--rule);border-radius:5px;padding:3px 7px}
+.spendmap b{color:var(--ink);font-weight:700}
+.spendmap i{font-style:normal;color:var(--orange-deep);font-weight:700}
+
+/* section label */
+.sec{margin-top:5px;border-top:1px solid var(--rule-2);padding-top:4px}
+.secl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:3px}
+.secl h2{font-size:9.8px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.secl span{font-size:8.3px;color:var(--ink-4)}
+
+/* finding */
+.f{display:grid;grid-template-columns:17mm 1fr;gap:6px;padding:3px 0;border-bottom:1px dashed var(--rule)}
+.f:last-child{border-bottom:none}
+.f .sev{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.chip{font-family:var(--font-display);font-size:7.6px;font-weight:800;letter-spacing:.08em;padding:2px 5px;border-radius:4px;white-space:nowrap}
+.chip.critical{background:var(--crit-bg);color:var(--crit)} .chip.high{background:var(--high-bg);color:var(--high)}
+.chip.medium{background:var(--med-bg);color:var(--med)} .chip.low{background:var(--low-bg);color:var(--low)}
+.chip.info{background:var(--info-bg);color:var(--info)}
+.f .id{font-family:var(--font-mono);font-size:7.6px;color:var(--ink-4)}
+.f .waste{font-family:var(--font-display);font-size:8.2px;font-weight:800;color:var(--orange-deep);white-space:nowrap;margin-top:1px}
+.f h3{font-size:10.6px;letter-spacing:-.015em;line-height:1.2}
+.f .ev{font-size:8.6px;color:var(--ink-3);line-height:1.36;margin-top:1.5px}
+.f .ev b{color:var(--ink-2)}
+.f pre{margin-top:2.5px;font-size:7.6px;line-height:1.26;background:#FFFFFF;border:1px solid var(--rule);border-left:2.5px solid var(--orange);border-radius:3px;padding:2.5px 5px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
+.f pre .cm{color:var(--ink-4)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two pre{font-size:7.4px;line-height:1.28}
+.okline{font-size:9px;color:var(--ink-2);line-height:1.4;background:var(--ok-bg);border:1px solid rgba(62,107,62,.3);border-radius:4px;padding:3px 7px;margin-top:3px}
+.okline b{color:var(--ok)}
+
+/* footer */
+.foot{margin-top:auto;padding-top:4px;border-top:1px solid var(--rule-2);font-size:7.6px;color:var(--ink-4);line-height:1.38}
+.foot b{color:var(--ink-3);font-weight:600}
+.foot .row{display:flex;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="100,20 30.7,60 30.7,140" fill="#FF9248"/>
+        <polygon points="100,20 30.7,140 169.3,140" fill="#F37021"/>
+        <polygon points="100,20 169.3,60 169.3,140" fill="#E65E14"/>
+        <polygon points="30.7,140 169.3,140 100,180" fill="#CB4F0C"/>
+        <path d="M30.7 140L100 20L169.3 140M30.7 140H169.3" fill="none" stroke="#FFF6E8" stroke-opacity=".6" stroke-width="1.6" stroke-linejoin="round"/>
+        <text x="100" y="133" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="80" fill="#FFF6E8">R</text>
+      </svg>
+      <div><b>REFINED HQ</b><span>AI Bill Leak Audit · sample report</span></div>
+    </div>
+    <div class="docmeta"><b>SAMPLE · BILL-SAMPLE-0001</b>Issued 2026-12-23 · 1 of 1<br>Scope: AI Bill Leak Audit (read-only repo + sanitized usage)</div>
+  </div>
+
+  <div class="title-row">
+    <div>
+      <h1>AI Bill Leak Audit — <em>Sample Report</em></h1>
+      <p class="client"><b>Client:</b> Acme Notes (anonymized) · <b>Domain:</b> app.acme-notes.example · <b>Stack:</b> Lovable / Next.js · Vercel · Supabase · OpenAI API · <b>Inputs:</b> read-only repo invite + sanitized usage screenshots</p>
+    </div>
+    <div class="redact"><b>Sample — synthetic data.</b> Client name, domain, routes, line numbers and every dollar figure below are fictional or redacted. Shown to illustrate report structure, severity, estimates and fix style.</div>
+  </div>
+
+  <div class="summary">
+    <div class="scorebox">
+      <div class="g">$382</div>
+      <div class="s">est. waste / month · sample</div>
+      <div class="v">Confidence: medium</div>
+    </div>
+    <div class="blurb">
+      <b>Executive summary.</b> Acme Notes spends about <b>$610/month</b> across its AI provider, Vercel and Supabase. Three code paths and one missing cap explain most of the waste we could attribute: a <b>retry loop</b> turns a single failed request into up to 25 paid calls; every message defaults to the <b>largest model with no output cap</b>; and a ~1,900-token <b>system prompt plus the full chat history</b> is resent on every turn. None of the provider or host <b>hard spend caps</b> is actually enforced. Applying the fixes below should bring the bill toward ~$228/month at current traffic (estimate — not a guarantee).
+      <div class="counts"><span class="c critical">1 CRITICAL</span><span class="c high">2 HIGH</span><span class="c medium">2 MEDIUM</span><span class="c low">1 LOW</span><span class="c info">1 INFO</span></div>
+    </div>
+  </div>
+
+  <div class="spendmap"><span><b>Spend map</b> (from your screenshots)</span><span>AI API <b>$520/mo</b></span><span>Vercel <b>$60/mo</b></span><span>Supabase <b>$30/mo</b></span><span>→ est. after fixes <i>≈ $228/mo</i></span><span>→ est. waste <i>$382/mo (~$4,600/yr)</i></span></div>
+
+  <div class="sec">
+    <div class="secl"><h2>Findings</h2><span>Read-only review · dollar estimates from the usage you provided · not a guarantee</span></div>
+
+    <div class="f">
+      <div class="sev"><span class="chip critical">CRITICAL</span><span class="id">C-1</span><span class="waste">≈ $190/mo</span></div>
+      <div>
+        <h3>Unbounded retry loop multiplies every failed AI call — client and server both retry</h3>
+        <p class="ev"><b>Where:</b> <code>app/api/chat/route.ts:41–63</code> · <code>lib/retry.ts:8</code> · <code>components/Chat.tsx:96</code>. <b>Evidence:</b> the provider client is created with <code>maxRetries: 5</code>, a <code>for (attempt &lt; 5)</code> loop wraps <code>fetch('/api/chat')</code>, and the UI re-sends on a 20s timeout. The 30-day usage log shows <b>2,412 timeout retries</b>; 61% ended in a 4xx/5xx that was retried again — up to 25 paid calls per send. <b>38% of monthly input tokens came from retried requests.</b> <b>Est. waste:</b> $150–$260/mo.</p>
+<pre><span class="cm">// app/api/chat/route.ts — no silent retries; never retry 4xx; hard timeout</span>
+const res = await openai.chat.completions.create(
+  { ...body, max_tokens: 400 },
+  { maxRetries: 0, timeout: 20_000 }
+);
+<span class="cm">// components/Chat.tsx — do not auto re-POST on timeout: show "Try again"
+// and send an Idempotency-Key so a retry cannot be billed twice.</span></pre>
+      </div>
+    </div>
+
+    <div class="f">
+      <div class="sev"><span class="chip high">HIGH</span><span class="id">H-1</span><span class="waste">≈ $105/mo</span></div>
+      <div>
+        <h3>Every request defaults to the largest model, with no output cap on 2 of 3 calls</h3>
+        <p class="ev"><b>Where:</b> <code>app/api/chat/route.ts:12,44</code> · <code>app/api/summarize/route.ts:19</code> · <code>app/api/title/route.ts:14</code>. <b>Evidence:</b> <code>model: 'gpt-4o'</code> is hard-coded for chat, summarize <em>and</em> the 30-token title task; <code>max_tokens</code> is unset on 2 of 3 calls (provider default ceiling). Summarize + title are <b>41% of calls</b> but only need a small model; the large model holds <b>71% of output tokens</b>. <b>Est. waste:</b> $80–$140/mo.</p>
+<pre><span class="cm">// route by task; cap the output on every call</span>
+const model = task === 'chat' ? 'gpt-4o' : 'gpt-4o-mini';
+const r = await openai.chat.completions.create({
+  model, max_tokens: task === 'title' ? 30 : 400, messages
+});</pre>
+      </div>
+    </div>
+
+    <div class="f">
+      <div class="sev"><span class="chip high">HIGH</span><span class="id">H-2</span><span class="waste">≈ $75/mo</span></div>
+      <div>
+        <h3>1,900-token system prompt and the full chat history are resent on every turn — uncached</h3>
+        <p class="ev"><b>Where:</b> <code>lib/prompts.ts:1–88</code> · <code>app/api/chat/route.ts:30–38</code>. <b>Evidence:</b> the static instructions + product docs (~<b>1,900 tokens</b>) go out with every message, and <code>messages: [...history]</code> sends all past turns (avg <b>14</b>, max 41) — ~6,200 prompt tokens per message vs ~1,100 actually needed. No provider prompt caching and no summary for older turns. <b>Est. waste:</b> $60–$110/mo (grows with conversation length).</p>
+<pre><span class="cm">// keep the static block first so the provider can cache the prefix;</span>
+<span class="cm">// trim what follows to the last 8 turns</span>
+const messages = [
+  { role: 'system', content: SYSTEM_PROMPT },   <span class="cm">// ~1,900 tok — cacheable prefix</span>
+  ...history.slice(-8),                          <span class="cm">// last 8 turns only</span>
+  { role: 'user', content: input }
+];
+<span class="cm">// longer threads: replace turns older than 8 with a 1-paragraph summary</span></pre>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:1px">
+      <div>
+        <div class="f" style="border-bottom:none">
+          <div class="sev"><span class="chip medium">MEDIUM</span><span class="id">M-1</span></div>
+          <div>
+            <h3>No hard spend cap is enforced at the provider, Vercel or Supabase</h3>
+            <p class="ev"><b>Evidence (screenshots):</b> provider billing shows a monthly budget <em>alert</em> but "Enforce a hard limit" is off. Vercel has a spend alert only — "Pause production deployments" is off, and AI Gateway / v0 / storage keep billing. Supabase Spend Cap is on, but it does <b>not</b> cover compute, custom domain, PITR or backups. <b>Risk:</b> alert emails never stop billing — C-1 or M-2 can run all month. <b>Exposure:</b> uncapped.</p>
+<pre>Provider → Billing → Limits: set monthly limit
+  + turn ON "Enforce a hard limit"
+Vercel → Team → Spend Management: enable
+  "Pause production deployments" (a budget
+  alert alone does not stop billing)
+Supabase → Billing → Spend Cap: keep ON —
+  NOT covered: compute, custom domain,
+  PITR, backups
+Send all three alert emails to a mailbox
+someone reads daily.</pre>
+          </div>
+        </div>
+        <div class="f">
+          <div class="sev"><span class="chip low">LOW</span><span class="id">L-1</span><span class="waste">≈ $12/mo</span></div>
+          <div>
+            <h3>Preview deployments and storage pile up</h3>
+            <p class="ev"><b>Evidence:</b> Vercel Deployments has <b>34 previews</b> (28 from bots); 480 MB build × 34 ≈ 16 GB, only 6 recent. Supabase Storage <b>9.4 GB</b>. <b>Fix:</b> Vercel → Settings → Git → Ignore builds for bot branches, delete previews older than 7 days; Supabase → Storage → delete unused files or add a lifecycle rule.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="f" style="border-bottom:none">
+          <div class="sev"><span class="chip medium">MEDIUM</span><span class="id">M-2</span></div>
+          <div>
+            <h3><code>/api/chat</code> is callable without sign-in and has no per-user limit</h3>
+            <p class="ev"><b>Where:</b> <code>app/api/chat/route.ts:6–19</code> (no auth check) · <code>middleware.ts</code> (route not covered). <b>Evidence:</b> the endpoint answers with only the public anon key; there is no per-user or per-IP rate limit; 14% of calls in the 30-day log have no user id. <b>Risk:</b> anyone who reads the page's JS can call your paid endpoint — with C-1 and M-1 this is how a bill runs away. <b>Exposure:</b> uncapped.</p>
+<pre>const { data: { user } } =
+  await supabase.auth.getUser();
+if (!user)
+  return new Response('Sign in', { status: 401 });
+if (!(await allow(user.id, {
+    perMinute: 6, perDay: 60 })))
+  return new Response('Slow down', { status: 429 });</pre>
+          </div>
+        </div>
+        <div class="f" style="border-bottom:none">
+          <div class="sev"><span class="chip info">INFO</span><span class="id">I-1</span></div>
+          <div>
+            <h3>Verified clean</h3>
+            <p class="ev">No provider keys in the client bundle; all AI calls are server-side; no anomalous spikes in the 30-day log; error rate 0.8%. The spend figures above come from the sanitized usage screenshots you provided and are estimates — not a guarantee.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="secl"><h2>Priority plan</h2><span>Suggested order · AI Bill Leak Audit includes one Q&amp;A round</span></div>
+    <p class="ev" style="font-size:9.2px;color:var(--ink-2);line-height:1.42"><b>Today:</b> C-1 retries off (server maxRetries 0, no client re-POST) · H-1 route by task + set <code>max_tokens</code> · <b>Day 1:</b> H-2 trim history to 8 turns + cache the system prefix · <b>Day 1:</b> M-1 turn on hard caps at the provider, Vercel and Supabase (screenshot each switch) · <b>This week:</b> M-2 require sign-in + add a per-user limit; L-1 ignore bot builds and clear old previews · <b>Then:</b> compare your next week's usage against the spend map. Figures are estimates based on the usage you provided; results are not guaranteed.</p>
+  </div>
+
+  <div class="foot">
+    <div class="row">
+      <span><b>Not a legal opinion, financial guarantee, or formal penetration test.</b> Non-destructive review of publicly served config or read-only files you explicitly provide. Savings shown are estimates based on the usage you provide — not a guarantee. Point-in-time review; no guarantee of completeness; liability limited to the fee paid.</span>
+      <span style="white-space:nowrap">Refined HQ · Seoul · sample</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
