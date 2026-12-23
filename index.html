@@ -11,7 +11,7 @@
   Launch Leak Check — landing page (2026-12-22)
   Live: paid checkout via Gumroad (refinedstudiokr), support email refinedhq.official@gmail.com.
   No trackers or third-party requests, local fonts only.
-  Self-check widget is an illustrative static demo (fixed sample data, no network calls).
+  Self-check widget is an illustrative static demo (fixed sample data, no network calls); the real check is scanner.py, downloadable from this repo.
 -->
 <style>
 @font-face{font-family:'Plus Jakarta Sans';src:url('assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
@@ -170,6 +170,17 @@ section[id]{scroll-margin-top:76px}
 .err{margin-top:8px;font-size:13px;color:var(--crit);font-weight:600;min-height:1.2em}
 .demo-note{margin-top:12px;font-size:12.5px;color:var(--ink-3);line-height:1.5;background:var(--paper-2);border:1px dashed var(--rule-strong);border-radius:10px;padding:10px 12px}
 .demo-note b{color:var(--ink)}
+.realrun{margin-bottom:16px;padding:14px 16px;border:1.5px solid var(--rule-strong);border-radius:12px;background:var(--cream)}
+.realrun-top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+.realrun h4{margin:0 0 4px;font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:-.01em}
+.realrun p{margin:0;font-size:12.8px;color:var(--ink-2);line-height:1.45;max-width:30em}
+.realrun code{font-family:var(--font-mono);font-size:12px;background:#fff;padding:1px 4px;border-radius:4px}
+.realrun-cmd{margin-top:10px;font-family:var(--font-mono);font-size:12.5px;background:#16181B;color:#EFE9DD;border-radius:9px;padding:9px 12px;overflow-x:auto;white-space:nowrap}
+.realrun-cmd .p{color:#FF9248}
+.realrun .realrun-hint{margin-top:8px;font-size:12px;color:var(--ink-3)}
+.realrun-hint a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px}
+.preview-label{margin:16px 0 10px;font-family:var(--font-display);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.preview-label::after{content:"";flex:1;height:1px;background:var(--rule)}
 .scan-log{margin-top:14px;font-family:var(--font-mono);font-size:12.5px;color:var(--ink-2);background:#16181B;color:#EFE9DD;border-radius:12px;padding:12px 14px;line-height:1.7;display:none}
 .scan-log.on{display:block}
 .scan-log .done{color:#9BC48F}
@@ -362,7 +373,7 @@ footer{border-top:1px solid var(--rule);margin-top:clamp(46px,6vw,86px);padding:
           <a class="btn btn-ghost" href="sample_report.pdf" target="_blank" rel="noopener">See a sample report (PDF) →</a>
         </div>
         <p class="pricelink"><a href="#pricing">See pricing &amp; bundles — paid audits from $299 ↓</a></p>
-        <p class="fineprint"><span>Free</span><span>No login</span><span>No database queries</span><span>Nothing stored</span></p>
+        <p class="fineprint"><span>Free</span><span>No login</span><span>No email</span><span>No database queries</span><span>Nothing stored</span></p>
       </div>
 
       <aside class="term" aria-label="Sample scanner output (illustrative)">
@@ -453,33 +464,46 @@ footer{border-top:1px solid var(--rule);margin-top:clamp(46px,6vw,86px);padding:
       <div class="sec-head">
         <p class="eyebrow"><i aria-hidden="true"></i>01 · Free self-check</p>
         <h2 id="check-title">See what your public page already gives away.</h2>
-        <p>Enter your app's URL to preview the kind of report a passive check produces. The real check is <code style="font-family:var(--font-mono);font-size:.9em">scanner.py</code> — it fetches only your page and the script files your site already serves publicly. No login, no database queries, nothing stored.</p>
+        <p>The real check is <code style="font-family:var(--font-mono);font-size:.9em">scanner.py</code> — a single Python file you download and run on your own machine. It fetches only your page and the script files your site already serves publicly. No account, no email, no login, no database queries, nothing stored. The widget below is a static preview of the report format.</p>
       </div>
 
       <div class="check-wrap">
         <!-- left: form + explanation -->
         <div class="left-col">
         <div class="panel">
-          <div class="panel-head"><h3><span class="dot" aria-hidden="true"></span>Passive check</h3><span class="pill demo">Interactive preview</span></div>
+          <div class="panel-head"><h3><span class="dot" aria-hidden="true"></span>Free check</h3><span class="pill demo">Static preview</span></div>
           <div class="panel-body">
+            <div class="realrun">
+              <div class="realrun-top">
+                <div>
+                  <h4>Run the real check — download scanner.py</h4>
+                  <p>One file · Python 3.9+ · standard library only · no account, no email, nothing sent to us.</p>
+                </div>
+                <a class="btn btn-dark btn-sm" href="scanner.py" download="scanner.py">Download scanner.py ↓</a>
+              </div>
+              <div class="realrun-cmd"><span class="p">$</span> python3 scanner.py https://your-app.com</div>
+              <p class="realrun-hint">Runs locally and reads only public headers + same-host scripts. Offline self-test: <code>python3 scanner.py --self-test</code> · <a href="https://github.com/refined-hq/launchleak/blob/main/scanner.py" target="_blank" rel="noopener">source on GitHub</a></p>
+            </div>
+
+            <p class="preview-label">Preview the sample report (static demo)</p>
             <form id="check-form" novalidate>
               <div class="field">
-                <label for="app-url">Your app URL</label>
+                <label for="app-url">Your app URL (used only as the preview label)</label>
                 <div class="field-row">
                   <input id="app-url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-app.com" aria-describedby="url-err">
-                  <button class="btn btn-primary" type="submit">Run the free check</button>
+                  <button class="btn btn-primary" type="submit">Preview sample report</button>
                 </div>
                 <p class="err" id="url-err" role="alert"></p>
               </div>
             </form>
-            <p class="demo-note"><b>Static demo.</b> This widget does not contact your site or any server. It shows fixed illustrative sample data for the URL you type — not a live scan. To run the real passive check, use <code>scanner.py</code> on your own machine or <a href="mailto:refinedhq.official@gmail.com?subject=Free%20leak%20check%20request&amp;body=My%20app%20URL%3A%20" style="text-decoration:underline">email us for a free check</a>.</p>
+            <p class="demo-note"><b>Static preview.</b> This widget does not contact your site or any server — it shows fixed illustrative sample data for the URL you type, not a live scan. For a real result on your own site, <a href="scanner.py" download="scanner.py" style="text-decoration:underline">download scanner.py</a> and run it locally: no account, no email needed. Want us to run it and write up the findings? <a href="mailto:refinedhq.official@gmail.com?subject=Free%20leak%20check%20request&amp;body=My%20app%20URL%3A%20" style="text-decoration:underline">email us for a free check</a>.</p>
             <div class="scan-log" id="scan-log" aria-hidden="true"></div>
 
             <details class="selfsite">
-              <summary>Real run on our own site — refined-hq.github.io (2026-12-22 22:29 KST)</summary>
+              <summary>Real scanner.py run on our own site — refined-hq.github.io (2026-12-23 17:20 KST)</summary>
 <pre>Launch Leak Check — passive public-surface scan · scanner v1.0
 Target   : https://refined-hq.github.io/  →  HTTP 200
-Scanned  : 2026-12-22 22:29 KST · passive GET only · no DB queries · nothing stored
+Scanned  : 2026-12-23 17:20 KST · passive GET only · no DB queries · nothing stored
 
 1) PUBLIC RESPONSE HEADERS
   [ok  ] Strict-Transport-Security    max-age=31556952
@@ -491,7 +515,7 @@ Scanned  : 2026-12-22 22:29 KST · passive GET only · no DB queries · nothing 
   [note] Server                       GitHub.com
 
 2) PUBLIC CLIENT BUNDLES
-  HTML 18,401 bytes · 1 script file fetched (1,082 bytes) · 2 inline blocks · 1 skipped (third-party) · pattern hits: 0
+  HTML 20,035 bytes · 1 script file fetched (1,082 bytes) · 2 inline blocks · 1 skipped (third-party) · pattern hits: 0
 
 3) FINDINGS  (86/100 · grade B)
    1. [MEDIUM] Content-Security-Policy (CSP) header missing
@@ -678,9 +702,9 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
             <li>Passive header report: HSTS, CSP, nosniff, frame, CORS</li>
             <li>Public JS bundle secret patterns</li>
             <li>1-page summary of header + bundle findings</li>
-            <li>No account, no email needed</li>
+            <li>Run locally with <a href="scanner.py" download="scanner.py" style="text-decoration:underline">scanner.py</a> — no account, no email needed</li>
           </ul>
-          <a class="btn btn-ghost btn-block" href="#check">Run the self-check ↑</a>
+          <a class="btn btn-ghost btn-block" href="#check">Get scanner.py / preview ↑</a>
         </article>
 
         <article class="plan featured">
@@ -825,10 +849,10 @@ Counts: 0 critical · 0 high · 1 medium · 2 low · 2 info</pre>
     <section class="ctaband" aria-labelledby="cta-title">
       <div>
         <h2 id="cta-title">Find out before someone else does.</h2>
-        <p>Run the free check in two minutes. If anything looks off, the Launch Audit tells you exactly what — and how to fix it — in 24–48 hours.</p>
+        <p>Download scanner.py and run the free check in two minutes. If anything looks off, the Launch Audit tells you exactly what — and how to fix it — in 24–48 hours.</p>
       </div>
       <div class="ctas">
-        <a class="btn btn-primary" href="#check">Run the free self-check</a>
+        <a class="btn btn-primary" href="#check">Get the free scanner ↑</a>
         <a class="btn btn-ghost" href="sample_report.html" target="_blank" rel="noopener">Read the sample report →</a>
       </div>
     </section>
